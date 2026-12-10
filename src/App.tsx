@@ -1,70 +1,101 @@
-import React, { useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
-import { EnquiryProvider } from './app/EnquiryContext';
-import { Loader } from './components/common/Loader';
-import { CookieConsent } from './components/common/CookieConsent';
-import { Navbar } from './components/layout/Navbar';
-import { Footer } from './components/layout/Footer';
-import { PageTransition } from './components/layout/PageTransition';
-import { GlobalEnquiryModal } from './components/forms/GlobalEnquiryModal';
+import React, { useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppShell } from './components/layout/AppShell';
+import { LoadingScreen } from './components/LoadingScreen';
+import { ToastContainer } from './components/notifications/ToastContainer';
+import { AppProvider, useApp } from './context/AppContext';
+import { AdminDashboard } from './pages/AdminDashboard';
+import { AIInsightsPage } from './pages/AIInsightsPage';
+import { ClientDashboard } from './pages/ClientDashboard';
+import { CompaniesPage } from './pages/CompaniesPage';
+import { DataImportsPage } from './pages/DataImportsPage';
+import { LandingPage } from './pages/LandingPage';
+import { LoginPage } from './pages/LoginPage';
+import { PasswordResetPage } from './pages/PasswordResetPage';
+import { ReportsPage } from './pages/ReportsPage';
+import { SavedReportsPage } from './pages/SavedReportsPage';
+import { SecurityPage } from './pages/SecurityPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { UserManagementPage } from './pages/UserManagementPage';
 
-import { Home } from './pages/Home';
-import { Cabins } from './pages/Cabins';
-import { CabinDetail } from './pages/CabinDetail';
-import { Bespoke } from './pages/Bespoke';
-import { About } from './pages/About';
-import { HowItWorks } from './pages/HowItWorks';
-import { Gallery } from './pages/Gallery';
-import { Contact } from './pages/Contact';
-import { FAQ } from './pages/FAQ';
-import { NotFound } from './pages/NotFound';
-
-const ScrollToTop: React.FC = () => {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
-  return null;
+const ProtectedRoutes: React.FC = () => {
+  const { currentUser } = useApp();
+  if (!currentUser) {
+    return <Navigate to="/login" replace />;
+  }
+  return <AppShell />;
 };
 
-const AnimatedRoutes: React.FC = () => {
-  const location = useLocation();
-  return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<PageTransition><Home /></PageTransition>} />
-        <Route path="/cabins" element={<PageTransition><Cabins /></PageTransition>} />
-        <Route path="/cabins/:slug" element={<PageTransition><CabinDetail /></PageTransition>} />
-        <Route path="/bespoke" element={<PageTransition><Bespoke /></PageTransition>} />
-        <Route path="/about" element={<PageTransition><About /></PageTransition>} />
-        <Route path="/how-it-works" element={<PageTransition><HowItWorks /></PageTransition>} />
-        <Route path="/gallery" element={<PageTransition><Gallery /></PageTransition>} />
-        <Route path="/contact" element={<PageTransition><Contact /></PageTransition>} />
-        <Route path="/faq" element={<PageTransition><FAQ /></PageTransition>} />
-        <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
-      </Routes>
-    </AnimatePresence>
-  );
+const RoleDashboard: React.FC = () => {
+  const { currentUser } = useApp();
+  return currentUser?.role === 'admin' ? <AdminDashboard /> : <ClientDashboard />;
+};
+
+const AdminOnly: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { currentUser } = useApp();
+  if (currentUser?.role !== 'admin') {
+    return <Navigate to="/app" replace />;
+  }
+  return <>{children}</>;
 };
 
 export function App() {
+  const [loadingDone, setLoadingDone] = useState(false);
+
   return (
-    <BrowserRouter>
-      <EnquiryProvider>
-        <ScrollToTop />
-        <Loader />
-        <div className="min-h-screen flex flex-col bg-[#F4F1E9] text-[#252A25]">
-          <Navbar />
-          <main className="flex-1">
-            <AnimatedRoutes />
-          </main>
-          <Footer />
-        </div>
-        <GlobalEnquiryModal />
-        <CookieConsent />
-      </EnquiryProvider>
-    </BrowserRouter>
+    <AppProvider>
+      {!loadingDone && <LoadingScreen onComplete={() => setLoadingDone(true)} />}
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/reset-password" element={<PasswordResetPage />} />
+
+          <Route path="/app" element={<ProtectedRoutes />}>
+            <Route index element={<RoleDashboard />} />
+            <Route path="reports" element={<ReportsPage />} />
+            <Route path="saved-reports" element={<SavedReportsPage />} />
+            <Route path="ai-insights" element={<AIInsightsPage />} />
+            <Route path="settings" element={<SettingsPage />} />
+            <Route
+              path="companies"
+              element={
+                <AdminOnly>
+                  <CompaniesPage />
+                </AdminOnly>
+              }
+            />
+            <Route
+              path="imports"
+              element={
+                <AdminOnly>
+                  <DataImportsPage />
+                </AdminOnly>
+              }
+            />
+            <Route
+              path="users"
+              element={
+                <AdminOnly>
+                  <UserManagementPage />
+                </AdminOnly>
+              }
+            />
+            <Route
+              path="security"
+              element={
+                <AdminOnly>
+                  <SecurityPage />
+                </AdminOnly>
+              }
+            />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+      <ToastContainer />
+    </AppProvider>
   );
 }
 
