@@ -1,47 +1,79 @@
 @import "tailwindcss";
 
-@theme {
-  --font-serif: "DM Serif Display", Georgia, serif;
-  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
-
-  --color-ivory: #F7F6F1;
-  --color-soft-white: #FFFFFF;
-  --color-forest: #24483F;
-  --color-forest-dark: #1B362F;
-  --color-sage: #82998A;
-  --color-sand: #DCCCB4;
-  --color-terracotta: #B87962;
-  --color-charcoal: #292D2A;
-  --color-muted-grey: #747A74;
-  --color-stone: #E8E6DE;
-  --color-success: #47765C;
-  --color-warning: #B48A4D;
-  --color-error: #AD625B;
+:root {
+  --bg-ivory: #F5F4EF;
+  --bg-stone: #EBEAE4;
+  --bg-card: #FCFCF9;
+  --text-primary: #282C2A;
+  --text-secondary: #737873;
+  --accent-forest: #687A6B;
+  --accent-bronze: #A88F70;
+  --metal-aluminum: #AEB4B4;
+  --polymer-grey: #D2D1CA;
+  --divider-stone: #DEDFD8;
+  --state-sage: #829581;
 }
 
 @layer base {
   html {
-    font-family: var(--font-sans);
-    background-color: var(--color-ivory);
-    color: var(--color-charcoal);
     scroll-behavior: smooth;
+    background-color: var(--bg-ivory);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, .font-editorial {
-    font-family: var(--font-serif);
+  body {
+    margin: 0;
+    background-color: var(--bg-ivory);
+    color: var(--text-primary);
+    overflow-x: hidden;
   }
 
-  *:focus-visible {
-    outline: 2px solid var(--color-forest);
-    outline-offset: 2px;
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-heading {
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  .font-mono-tech {
+    font-family: 'IBM Plex Mono', monospace;
   }
 }
 
+/* Custom architectural scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-ivory);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--divider-stone);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }
