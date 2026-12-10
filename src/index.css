@@ -1,44 +1,40 @@
 @import "tailwindcss";
 
+@theme {
+  --font-serif: "DM Serif Display", Georgia, serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+
+  --color-ivory: #F7F6F1;
+  --color-soft-white: #FFFFFF;
+  --color-forest: #24483F;
+  --color-forest-dark: #1B362F;
+  --color-sage: #82998A;
+  --color-sand: #DCCCB4;
+  --color-terracotta: #B87962;
+  --color-charcoal: #292D2A;
+  --color-muted-grey: #747A74;
+  --color-stone: #E8E6DE;
+  --color-success: #47765C;
+  --color-warning: #B48A4D;
+  --color-error: #AD625B;
+}
+
 @layer base {
-  :root {
-    --bg-ivory: #F6F5F0;
-    --bg-stone: #ECEDE6;
-    --bg-card: #FFFDF9;
-    --text-charcoal: #252B28;
-    --text-olive: #777D75;
-    --brand-forest: #29463C;
-    --brand-sage: #879A88;
-    --accent-brass: #B18B5E;
-    --border-soft: #DDE1D9;
-    --status-positive: #527B60;
-    --status-negative: #B46E60;
-  }
-
   html {
+    font-family: var(--font-sans);
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
     scroll-behavior: smooth;
-    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #F6F5F0;
-    color: #252B28;
   }
 
-  body {
-    margin: 0;
-    overflow-x: hidden;
+  h1, h2, .font-editorial {
+    font-family: var(--font-serif);
   }
-}
 
-.font-serif-display {
-  font-family: 'DM Serif Display', Georgia, serif;
-}
-
-.font-mono-num {
-  font-family: 'IBM Plex Mono', monospace;
-  font-variant-numeric: tabular-nums;
-}
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+  *:focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -47,36 +43,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-}
-
-@keyframes fadeSlideUp {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-slide-up {
-  animation: fadeSlideUp 0.35s ease-out forwards;
-}
-
-@media print {
-  body {
-    background: #FFFFFF !important;
-    color: #252B28 !important;
-  }
-  .no-print {
-    display: none !important;
-  }
-  .print-only {
-    display: block !important;
-  }
-  .print-break-inside-avoid {
-    break-inside: avoid;
   }
 }
